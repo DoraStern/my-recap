@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Replay — Personal YouTube Recap</title>
+<style>
+:root{--bg:#09090d;--panel:#15151d;--muted:#a5a5b5;--text:#fff;--lime:#c8ff43;--pink:#ff5ca8;--purple:#8b6cff;--line:#292936}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#302052 0,transparent 38%),radial-gradient(ellipse at 0% 40%,#143a35 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:28px 22px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:-1px;font-size:20px}.brand span{color:var(--lime)}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,.upload{background:#1b1b25;color:#fff;border:1px solid #3a3a49;border-radius:12px;padding:11px 14px;font:inherit}.upload{cursor:pointer}.upload input{display:none}
+.hero{padding:55px 0 32px}.eyebrow{color:var(--lime);font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:12px}.hero h1{font-size:clamp(48px,9vw,100px);line-height:.92;letter-spacing:-6px;margin:14px 0}.hero h1 em{font-style:normal;color:var(--lime)}.hero p{color:var(--muted);max-width:620px;font-size:17px}
+.notice{background:#171722;border:1px solid var(--line);padding:16px 18px;border-radius:16px;color:var(--muted);margin:18px 0}.notice strong{color:white}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:24px 0}.stat,.card{background:linear-gradient(145deg,#1b1b27,#111118);border:1px solid var(--line);border-radius:20px;padding:20px}.stat .num{font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-2px}.stat .label{color:var(--muted);font-size:13px}
+.section{margin:38px 0}.section h2{font-size:25px;letter-spacing:-.8px;margin:0 0 15px}.two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.list{display:grid;gap:13px}.rank{display:flex;align-items:center;gap:12px}.rankno{font-size:22px;font-weight:900;color:#737386;width:28px}.rankmain{min-width:0;flex:1}.rankname{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{color:var(--muted);font-size:12px}.count{font-weight:800;color:var(--lime)}
+.barline{height:7px;background:#30303c;border-radius:20px;margin-top:7px;overflow:hidden}.barline i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),#65e6b1);border-radius:20px}
+.months{height:180px;display:flex;align-items:end;gap:8px;padding:12px 0 0}.month{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px;height:100%}.month i{width:100%;max-width:44px;background:linear-gradient(180deg,var(--pink),var(--purple));border-radius:8px 8px 2px 2px;min-height:2px}.month span{font-size:11px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tag{padding:8px 12px;border-radius:30px;background:#242433;border:1px solid #38384b;font-size:13px}.tag b{color:var(--lime);margin-left:5px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.feature{min-height:180px;position:relative;overflow:hidden;background:linear-gradient(135deg,#242047,#151522);border-radius:20px;padding:22px;border:1px solid #39334e}.feature:nth-child(2){background:linear-gradient(135deg,#4b1938,#191522)}.feature:nth-child(3){background:linear-gradient(135deg,#174b40,#151522)}.feature small{color:#d2c9ff;text-transform:uppercase;letter-spacing:2px;font-weight:800}.feature strong{display:block;font-size:27px;line-height:1.08;letter-spacing:-1px;margin:16px 0}.feature p{color:#d0cedb;margin:0;font-size:13px}
+.empty{text-align:center;padding:55px 20px;border:1px dashed #444;border-radius:20px;color:var(--muted)}.footer{color:#77778a;font-size:12px;margin-top:40px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.hero h1{letter-spacing:-3px}.wrap{padding:20px 15px 50px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <div class="brand">YOUR<span>REPLAY</span> ✳</div>
+  <div class="controls">
+    <select id="year"><option value="all">All years</option></select>
+<select id="month">
+  <option value="all">All months</option>
+  <option value="0">January</option>
+  <option value="1">February</option>
+  <option value="2">March</option>
+  <option value="3">April</option>
+  <option value="4">May</option>
+  <option value="5">June</option>
+  <option value="6">July</option>
+  <option value="7">August</option>
+  <option value="8">September</option>
+  <option value="9">October</option>
+  <option value="10">November</option>
+  <option value="11">December</option>
+</select>
+<select id="kind">
+  <option value="all">Everything</option>
+  <option value="music">Music</option>
+  <option value="video">Videos</option>
+</select>
+    <label class="upload">＋ Import YouTube JSON<input id="file" type="file" accept=".json,application/json"></label>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">Your personal listening & watching rewind</div>
+  <h1>YOUR YEAR.<br><em>YOUR VIBE.</em></h1>
+  <p>A little time capsule of what you watched and listened to. Pick a year, switch between music and videos, and see what your history says about you.</p>
+</section>
+
+<div id="status" class="notice"><strong>Ready when you are.</strong> Import your Google Takeout YouTube watch-history JSON to build your recap. Your data stays in this browser.</div>
+
+<div id="dashboard" hidden>
+  <div class="grid" id="stats"></div>
+
+  <section class="section">
+    <h2>Your year in a glance</h2>
+    <div class="cards" id="highlights"></div>
+  </section>
+
+  <div class="two">
+    <section class="section card">
+      <h2>When you pressed play</h2>
+      <div id="monthChart" class="months"></div>
+      <div class="sub">Views by month</div>
+    </section>
+    <section class="section card">
+      <h2>Your peak hours</h2>
+      <div id="hours" class="tags"></div>
+      <p class="sub">Based on the time recorded in your history.</p>
+    </section>
+  </div>
+
+  <div class="two">
+    <section class="section card">
+      <h2>Top creators / artists</h2>
+      <div id="creators" class="list"></div>
+    </section>
+    <section class="section card">
+      <h2>Your most replayed tracks / videos</h2>
+      <div id="titles" class="list"></div>
+    </section>
+  </div>
+
+  <div class="two">
+    <section class="section card">
+      <h2>Your listening & watching mix</h2>
+      <div id="mix" class="tags"></div>
+    </section>
+    <section class="section card">
+      <h2>Extra insights</h2>
+      <div id="extra" class="tags"></div>
+    </section>
+  </div>
+</div>
+
+<div class="footer">YOUR REPLAY · A personal project, not affiliated with Spotify, YouTube or Google. Counts are history entries, not verified play time. Deleted/paused history and watch duration may not be represented.</div>
+</main>
+
+<script>
+let entries = [];
+const $ = id => document.getElementById(id);
+
+const cleanTitle = s => (s || '')
+  .replace(/^Gledali ste:\s*/i, '')
+  .replace(/^Watched:\s*/i, '')
+  .replace(/^Pregledali ste:\s*/i, '')
+  .trim();
+
+// Normalize channel / artist names so variants collapse
+function normalizeChannel(name) {
+  if (!name) return 'Unknown creator';
+  let n = name.trim();
+
+  // Common YouTube Music / official suffixes
+  n = n
+    .replace(/\s*-\s*Topic$/i, '')
+    .replace(/\s*VEVO$/i, '')
+    .replace(/\s*Official$/i, '')
+    .replace(/\s*Official Channel$/i, '')
+    .replace(/\s*Music$/i, '')
+    .replace(/\s*-\s*Official$/i, '')
+    .replace(/\s*\[Official\]$/i, '')
+    .replace(/\s*\(Official\)$/i, '')
+    .trim();
+
+  // Collapse some well-known variants
+  const lower = n.toLowerCase().replace(/[^a-z0-9+& ]/g, '').replace(/\s+/g, ' ').trim();
+
+  // Florence + The Machine variants
+  if (lower.includes('florence') && (lower.includes('machine') || lower.includes('the machine'))) {
+    return 'Florence + The Machine';
+  }
+  // Baby Lasagna
+  if (lower.includes('baby lasagna') || lower === 'babylasagna') {
+    return 'Baby Lasagna';
+  }
+  // Generic: remove trailing " - Topic" already handled, but also strip extra spaces
+  return n.replace(/\s+/g, ' ').trim() || 'Unknown creator';
+}
+
+// Key used for grouping (case-insensitive + normalized)
+function channelKey(name) {
+  return normalizeChannel(name).toLowerCase().replace(/[^a-z0-9+&]/g, '');
+}
+
+function isMusicEntry(x) {
+  const header = (x.header || '').toLowerCase();
+  const url = (x.titleUrl || '').toLowerCase();
+  const channel = (x.subtitles?.[0]?.name || '').toLowerCase();
+
+  if (header.includes('music') || header.includes('glazba') || header.includes('muzika')) return true;
+  if (url.includes('music.youtube.com')) return true;
+  if (channel.endsWith(' - topic') || channel.endsWith('- topic')) return true;
+  if (channel.endsWith('vevo') || channel.includes(' vevo')) return true;
+
+  return false;
+}
+
+function normalizeTrackTitle(title, artist = '') {
+  let t = (title || '').trim();
+
+  // Remove common video suffixes
+  t = t
+    .replace(/\s*[\(\[\{]?\s*(official\s*)?(music\s*)?video\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*(official\s*)?(lyric\s*)?video\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*(official\s*)?audio\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*lyrics?\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*visualiser\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*visualizer\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*audio\s*only\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*hq\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*hd\s*[\)\]\}]?/gi, '')
+    .replace(/\s*-\s*topic$/i, '')
+    .trim();
+
+  // If title starts with "Artist - ", remove the artist part
+  if (artist) {
+    const artistClean = artist.replace(/\s*-\s*topic$/i, '').trim();
+    const prefix = new RegExp(`^${artistClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[-–—:]\\s*`, 'i');
+    t = t.replace(prefix, '');
+  }
+
+  // Final cleanup
+  return t
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '')       // remove punctuation
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+
+function parse(raw) {
+  if (!Array.isArray(raw)) throw Error('This does not look like a YouTube Takeout history JSON array.');
+
+  return raw.filter(x => x && x.time && x.title).map(x => {
+    const d = new Date(x.time);
+    if (isNaN(d)) return null;
+
+    // Clean the title
+    const rawTitle = (x.title || '')
+      .replace(/^Gledali ste:\s*/i, '')
+      .replace(/^Watched:\s*/i, '')
+      .replace(/^Pregledali ste:\s*/i, '')
+      .trim();
+
+    const rawChannel = x.subtitles?.[0]?.name || 'Unknown creator';
+    const channel = normalizeChannel(rawChannel);
+    const music = isMusicEntry(x);
+
+    // Normalized key so different versions of the same song are counted together
+    const trackKey = normalizeTrackTitle(rawTitle, channel);
+
+    return {
+      date: d,
+      title: rawTitle,
+      trackKey,
+      channel,
+      channelKey: channelKey(rawChannel),
+      music,
+      url: x.titleUrl || ''
+    };
+  }).filter(Boolean);
+}
+
+// Better version of titles tally that keeps a good display name
+function tallyTracks(arr) {
+  const map = new Map(); // trackKey → {count, bestTitle}
+  arr.forEach(x => {
+    const key = x.trackKey;
+    if (!map.has(key)) {
+      map.set(key, { count: 0, bestTitle: x.title });
+    }
+    const entry = map.get(key);
+    entry.count++;
+    // Prefer shorter / cleaner title as display name
+    if (x.title.length < entry.bestTitle.length) {
+      entry.bestTitle = x.title;
+    }
+  });
+  return [...map.entries()]
+    .map(([key, v]) => [v.bestTitle, v.count])
+    .sort((a, b) => b[1] - a[1]);
+}
+
+function tally(arr, keyFn) {
+  const m = new Map();
+  arr.forEach(x => {
+    const k = keyFn(x);
+    if (k) m.set(k, (m.get(k) || 0) + 1);
+  });
+  return [...m].sort((a, b) => b[1] - a[1]);
+}
+
+function fmt(n) {
+  return n.toLocaleString('en-US');
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function rankHTML(items, max) {
+  return items.map(([name, n], i) => `
+    <div class="rank">
+      <div class="rankno">${i + 1}</div>
+      <div class="rankmain">
+        <div class="rankname" title="${esc(name)}">${esc(name)}</div>
+        <div class="barline"><i style="width:${(n / max) * 100}%"></i></div>
+      </div>
+      <div class="count">${fmt(n)}</div>
+    </div>`).join('') || '<div class="sub">No entries for this filter.</div>';
+}
+
+function render() {
+  const y = $('year').value;
+  const k = $('kind').value;
+
+  const m = $('month').value;
+
+let a = entries.filter(x =>
+  (y === 'all' || x.date.getFullYear() === +y) &&
+  (m === 'all' || x.date.getMonth() === +m) &&
+  (k === 'all' || (k === 'music' ? x.music : !x.music))
+);
+
+  $('dashboard').hidden = !entries.length;
+  if (!entries.length) return;
+
+  const total = a.length;
+  const musicCount = a.filter(x => x.music).length;
+  const vids = total - musicCount;
+  const uniqueTitles = new Set(a.map(x => x.title.toLowerCase())).size;
+
+  // Creators using normalized key, but keep a nice display name
+  const creatorMap = new Map();
+a.forEach(x => {
+  const key = x.channelKey;
+  const name = x.channel;
+
+  // Skip unknown / empty creators
+  if (!name || name === 'Unknown creator' || key === 'unknowncreator') return;
+
+  if (!creatorMap.has(key)) {
+    creatorMap.set(key, { name: name, count: 0, musicCount: 0 });
+  }
+  const entry = creatorMap.get(key);
+  entry.count++;
+  if (x.music) entry.musicCount++;
+});
+  const creators = [...creatorMap.values()]
+  .sort((a, b) => {
+    // On "Everything" tab → strongly prefer channels that are mostly music
+    if (k === 'all') {
+      const aMusicRatio = a.musicCount / a.count;
+      const bMusicRatio = b.musicCount / b.count;
+
+      // Boost channels that are clearly music
+      if (aMusicRatio > 0.7 && bMusicRatio <= 0.7) return -1;
+      if (bMusicRatio > 0.7 && aMusicRatio <= 0.7) return 1;
+    }
+    // Normal sort by total count
+    return b.count - a.count;
+  })
+  .map(c => [c.name, c.count]);
+
+  const titles = tallyTracks(a);
+  const peakHours = tally(a, x => x.date.getHours()).slice(0, 5);
+
+  // Month chart
+  const months = Array(12).fill(0);
+  a.forEach(x => months[x.date.getMonth()]++);
+  const maxMonth = Math.max(1, ...months);
+  const busiestMonthIdx = months.indexOf(maxMonth);
+
+  // Extra interesting stats
+  const dayOfWeek = Array(7).fill(0); // 0 = Sunday
+  a.forEach(x => dayOfWeek[x.date.getDay()]++);
+  const busiestDow = dayOfWeek.indexOf(Math.max(...dayOfWeek));
+  const dowNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  const uniqueDays = new Set(a.map(x => x.date.toDateString())).size;
+  const avgPerDay = uniqueDays ? (total / uniqueDays).toFixed(1) : 0;
+
+  // Replays (titles watched more than once)
+  const replayCount = titles.filter(([, n]) => n > 1).length;
+  const totalReplays = titles.reduce((sum, [, n]) => sum + (n > 1 ? n - 1 : 0), 0);
+
+  // Night owl / early bird
+  const night = a.filter(x => {
+    const h = x.date.getHours();
+    return h >= 22 || h < 5;
+  }).length;
+  const morning = a.filter(x => {
+    const h = x.date.getHours();
+    return h >= 5 && h < 12;
+  }).length;
+
+  // Date range
+  const dates = a.map(x => x.date).sort((a, b) => a - b);
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+
+  // Stats grid
+  $('stats').innerHTML = [
+    [fmt(total), 'history plays'],
+    [fmt(uniqueTitles), 'different titles'],
+    [fmt(creators.length), 'creators / artists'],
+    [fmt(musicCount), 'music entries']
+  ].map(([n, l]) => `
+    <div class="stat">
+      <div class="num">${n}</div>
+      <div class="label">${l}</div>
+    </div>`).join('');
+
+  // Highlights
+  const topCreator = creators[0]?.[0] || '—';
+  const topTitle = titles[0]?.[0] || '—';
+  $('highlights').innerHTML = `
+    <div class="feature">
+      <small>Most watched creator / artist</small>
+      <strong>${esc(topCreator)}</strong>
+      <p>${creators[0]?.[1] || 0} history entries</p>
+    </div>
+    <div class="feature">
+      <small>Your signature replay</small>
+      <strong>${esc(topTitle)}</strong>
+      <p>${titles[0]?.[1] || 0} time(s) in your history</p>
+    </div>
+    <div class="feature">
+      <small>Your busiest month</small>
+      <strong>${new Date(2000, busiestMonthIdx, 1).toLocaleString('en', { month: 'long' })}</strong>
+      <p>${maxMonth} history entries</p>
+    </div>`;
+
+  // Month chart
+  $('monthChart').innerHTML = months.map((v, i) => `
+    <div class="month" title="${v} entries">
+      <i style="height:${(v / maxMonth) * 100}%"></i>
+      <span>${new Date(2000, i, 1).toLocaleString('en', { month: 'short' })}</span>
+    </div>`).join('');
+
+  // Peak hours
+  $('hours').innerHTML = peakHours.map(([h, n]) =>
+    `<span class="tag">${String(h).padStart(2, '0')}:00 <b>${n}</b></span>`
+  ).join('') || '<span class="sub">No data</span>';
+
+  // Rankings
+  $('creators').innerHTML = rankHTML(creators.slice(0, 10), creators[0]?.[1] || 1);
+  $('titles').innerHTML = rankHTML(titles.slice(0, 10), titles[0]?.[1] || 1);
+
+  // Mix
+  $('mix').innerHTML = [
+    ['Music', musicCount],
+    ['Videos', vids],
+    ['Unique titles', uniqueTitles]
+  ].map(([n, v]) =>
+    `<span class="tag">${n}<b>${fmt(v)}${n !== 'Unique titles' ? ' · ' + (total ? Math.round(v / total * 100) : 0) + '%' : ''}</b></span>`
+  ).join('');
+
+  // Extra insights
+  const owlLabel = night > morning ? 'Night owl' : morning > night ? 'Early bird' : 'Balanced';
+  $('extra').innerHTML = `
+    <span class="tag">Busiest day <b>${dowNames[busiestDow]}</b></span>
+    <span class="tag">Avg per active day <b>${avgPerDay}</b></span>
+    <span class="tag">Titles you replayed <b>${fmt(replayCount)}</b></span>
+    <span class="tag">Extra replays <b>${fmt(totalReplays)}</b></span>
+    <span class="tag">Chronotype <b>${owlLabel}</b></span>
+    <span class="tag">First entry <b>${first ? first.toLocaleDateString() : '—'}</b></span>
+    <span class="tag">Latest entry <b>${last ? last.toLocaleDateString() : '—'}</b></span>
+  `;
+
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthLabel = m === 'all' ? 'all months' : monthNames[+m];
+
+$('status').innerHTML = `<strong>${fmt(entries.length)} entries imported.</strong> Showing ${fmt(total)} for ${y === 'all' ? 'all years' : y} · ${monthLabel} · ${k === 'all' ? 'everything' : k}.`;
+}
+
+// File import
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const raw = JSON.parse(await f.text());
+    entries = parse(raw);
+    const years = [...new Set(entries.map(x => x.date.getFullYear()))].sort((a, b) => b - a);
+    $('year').innerHTML = '<option value="all">All years</option>' +
+      years.map(y => `<option value="${y}">${y}</option>`).join('');
+    $('year').value = years[0] || 'all';
+    render();
+  } catch (err) {
+    $('status').textContent = 'Could not import file: ' + err.message;
+  }
+});
+
+$('year').addEventListener('change', render);
+$('kind').addEventListener('change', render);
+$('month').addEventListener('change', render);
+</script>
+</body>
+</html>
