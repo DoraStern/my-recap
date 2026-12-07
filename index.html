@@ -336,6 +336,32 @@ function normalizeTrackTitle(title, artist = '') {
     .trim();
 }
 
+function cleanTrackDisplayTitle(title, artist = '') {
+  let t = (title || '').trim();
+
+  // Remove unnecessary YouTube video labels
+  t = t
+    .replace(/\s*[\(\[\{]?\s*(official\s*)?(music\s*)?video\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*(official\s*)?(lyric\s*)?video\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*(official\s*)?audio\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*lyrics?\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*visuali[sz]er\s*[\)\]\}]?/gi, '')
+    .replace(/\s*[\(\[\{]?\s*(hq|hd)\s*[\)\]\}]?/gi, '')
+    .replace(/\s*-\s*topic$/i, '')
+    .trim();
+
+  // Remove artist name from the beginning of the title
+  if (artist) {
+    const cleanArtist = artist.replace(/\s*-\s*topic$/i, '').trim();
+    const prefix = new RegExp(
+      `^${cleanArtist.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[-–—:]\\s*`,
+      'i'
+    );
+    t = t.replace(prefix, '');
+  }
+
+  return t.trim() || title;
+}
 
 function parse(raw) {
   if (!Array.isArray(raw)) throw Error('This does not look like a YouTube Takeout history JSON array.');
@@ -372,21 +398,36 @@ function parse(raw) {
 
 // Better version of titles tally that keeps a good display name
 function tallyTracks(arr) {
-  const map = new Map(); // trackKey → {count, bestTitle}
+  const map = new Map();
+
   arr.forEach(x => {
     const key = x.trackKey;
+    const cleanTitle = cleanTrackDisplayTitle(x.title, x.channel);
+
     if (!map.has(key)) {
-      map.set(key, { count: 0, bestTitle: x.title });
+      map.set(key, {
+        count: 0,
+        bestTitle: cleanTitle,
+        bestArtist: x.channel
+      });
     }
+
     const entry = map.get(key);
     entry.count++;
-    // Prefer shorter / cleaner title as display name
-    if (x.title.length < entry.bestTitle.length) {
-      entry.bestTitle = x.title;
+
+    // Prefer the shortest cleaned title
+    if (cleanTitle.length < entry.bestTitle.length) {
+      entry.bestTitle = cleanTitle;
+      entry.bestArtist = x.channel;
     }
   });
+
   return [...map.entries()]
-    .map(([key, v]) => [v.bestTitle, v.count])
+    .map(([key, v]) => [
+      v.bestTitle,
+      v.count,
+      v.bestArtist
+    ])
     .sort((a, b) => b[1] - a[1]);
 }
 
@@ -408,16 +449,30 @@ function esc(s) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function rankHTML(items, max) {
-  return items.map(([name, n], i) => `
+function rankHTML(items, max, secondaryLabel = '') {
+  return items.map(([name, n, secondary], i) => `
     <div class="rank">
       <div class="rankno">${i + 1}</div>
+
       <div class="rankmain">
-        <div class="rankname" title="${esc(name)}">${esc(name)}</div>
-        <div class="barline"><i style="width:${(n / max) * 100}%"></i></div>
+        <div class="rankname" title="${esc(name)}">
+          ${esc(name)}
+        </div>
+
+        ${secondary ? `
+          <div class="sub">
+            ${esc(secondary)}
+          </div>
+        ` : ''}
+
+        <div class="barline">
+          <i style="width:${(n / max) * 100}%"></i>
+        </div>
       </div>
+
       <div class="count">${fmt(n)}</div>
-    </div>`).join('') || '<div class="sub">No entries for this filter.</div>';
+    </div>
+  `).join('') || '<div class="sub">No entries for this filter.</div>';
 }
 
 function render() {
@@ -555,8 +610,11 @@ a.forEach(x => {
 
   // Rankings
   $('creators').innerHTML = rankHTML(creators.slice(0, 10), creators[0]?.[1] || 1);
-  $('titles').innerHTML = rankHTML(titles.slice(0, 10), titles[0]?.[1] || 1);
-
+  $('titles').innerHTML = rankHTML(
+  titles.slice(0, 10),
+  titles[0]?.[1] || 1,
+  k === 'music' ? 'Artist' : k === 'video' ? 'Channel' : ''
+);
   // Mix
   $('mix').innerHTML = [
     ['Music', musicCount],
