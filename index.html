@@ -17,7 +17,136 @@ select,.upload{background:#1b1b25;color:#fff;border:1px solid #3a3a49;border-rad
 .tags{display:flex;flex-wrap:wrap;gap:8px}.tag{padding:8px 12px;border-radius:30px;background:#242433;border:1px solid #38384b;font-size:13px}.tag b{color:var(--lime);margin-left:5px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.feature{min-height:180px;position:relative;overflow:hidden;background:linear-gradient(135deg,#242047,#151522);border-radius:20px;padding:22px;border:1px solid #39334e}.feature:nth-child(2){background:linear-gradient(135deg,#4b1938,#191522)}.feature:nth-child(3){background:linear-gradient(135deg,#174b40,#151522)}.feature small{color:#d2c9ff;text-transform:uppercase;letter-spacing:2px;font-weight:800}.feature strong{display:block;font-size:27px;line-height:1.08;letter-spacing:-1px;margin:16px 0}.feature p{color:#d0cedb;margin:0;font-size:13px}
 .empty{text-align:center;padding:55px 20px;border:1px dashed #444;border-radius:20px;color:var(--muted)}.footer{color:#77778a;font-size:12px;margin-top:40px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.hero h1{letter-spacing:-3px}.wrap{padding:20px 15px 50px}}
+/* ========== Mobile improvements ========== */
+@media (max-width: 760px) {
+  .wrap {
+    padding: 18px 14px 50px;
+  }
+
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .controls {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  select, .upload {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 15px;
+  }
+
+  .hero {
+    padding: 36px 0 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 11vw, 64px);
+    letter-spacing: -2.5px;
+    line-height: 0.95;
+  }
+
+  .hero p {
+    font-size: 15.5px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat {
+    padding: 16px;
+  }
+
+  .stat .num {
+    font-size: 26px;
+  }
+
+  .two {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .feature {
+    min-height: 150px;
+    padding: 18px;
+  }
+
+  .feature strong {
+    font-size: 22px;
+  }
+
+  .section h2 {
+    font-size: 21px;
+  }
+
+  .months {
+    height: 150px;
+    gap: 5px;
+  }
+
+  .month span {
+    font-size: 10px;
+  }
+
+  .rank {
+    gap: 10px;
+  }
+
+  .rankno {
+    font-size: 18px;
+    width: 24px;
+  }
+
+  .rankname {
+    font-size: 14.5px;
+  }
+
+  .count {
+    font-size: 14px;
+  }
+
+  .tags {
+    gap: 7px;
+  }
+
+  .tag {
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+
+  .notice {
+    padding: 14px 15px;
+    font-size: 14px;
+  }
+}
+
+/* Extra small phones */
+@media (max-width: 400px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stat .num {
+    font-size: 24px;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+  }
+}
 </style>
 </head>
 <body>
