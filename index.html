@@ -102,8 +102,13 @@ select,.upload{background:#1b1b25;color:#fff;border:1px solid #3a3a49;border-rad
   }
 
   .rank {
-    gap: 10px;
+    min-width: 0;
   }
+
+  .rankmain {
+  min-width: 0;
+  overflow: hidden;
+}
 
   .rankno {
     font-size: 18px;
@@ -111,11 +116,16 @@ select,.upload{background:#1b1b25;color:#fff;border:1px solid #3a3a49;border-rad
   }
 
   .rankname {
-    font-size: 14.5px;
+    white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
   }
 
   .count {
-    font-size: 14px;
+    flex-shrink: 0;
+  margin-left: 8px;
   }
 
   .tags {
