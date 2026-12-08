@@ -1,8 +1,8 @@
-# ✳ Your Replay
+# ✳ My Recap
 
 ### Your personal YouTube Wrapped.
 
-Your Replay is a personal YouTube Wrapped-style dashboard that transforms your Google Takeout YouTube watch history into an interactive yearly recap.
+My Recap is a personal YouTube Wrapped-style dashboard that transforms your Google Takeout YouTube watch history into an interactive yearly recap.
 
 Discover your listening and watching habits, explore your most-watched content, find your favorite creators and artists, and uncover interesting statistics about your YouTube activity.
 
